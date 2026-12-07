@@ -4,6 +4,11 @@ declare(strict_types=1);
 require __DIR__ . '/_layout.php';
 $eu = exigir_login();
 
+if (empty($eu['dono'])) {
+    aviso('erro', 'Só o dono do site gerencia os usuários.');
+    redirecionar('index.php');
+}
+
 $erros = [];
 $form = ['nome' => '', 'usuario' => ''];
 
@@ -53,7 +58,9 @@ if (eh_post()) {
                 aviso('ok', 'Senha de @' . $alvo['usuario'] . ' alterada.');
             }
         } elseif ($acao === 'excluir') {
-            if ((int) $alvo['id'] === (int) $eu['id']) {
+            if (!empty($alvo['dono'])) {
+                aviso('erro', 'O dono do site não pode ser removido.');
+            } elseif ((int) $alvo['id'] === (int) $eu['id']) {
                 aviso('erro', 'Você não pode excluir o próprio usuário.');
             } elseif ((int) db_val('SELECT COUNT(*) FROM admins') <= 1) {
                 aviso('erro', 'É preciso manter pelo menos um usuário.');
@@ -66,7 +73,7 @@ if (eh_post()) {
     }
 }
 
-$usuarios = db_all('SELECT id, usuario, nome, criado_em, ultimo_login FROM admins ORDER BY nome, id');
+$usuarios = db_all('SELECT id, usuario, nome, criado_em, ultimo_login, dono FROM admins ORDER BY dono DESC, nome, id');
 painel_abrir('Usuários', 'usuarios');
 ?>
 
@@ -76,12 +83,12 @@ painel_abrir('Usuários', 'usuarios');
 
 <div class="cartao">
     <h2><i class="fas fa-users"></i> Quem pode entrar no painel</h2>
-    <p class="ajuda">Todos os usuários têm acesso total. Dê acesso só a quem você confia.</p>
+    <p class="ajuda">Os administradores editam o site todo, mas só você, o dono, gerencia usuários. Dê acesso só a quem você confia.</p>
 
 <?php foreach ($usuarios as $u): $sou = (int) $u['id'] === (int) $eu['id']; ?>
     <div class="usuario">
         <div class="quem">
-            <strong><?= e($u['nome']) ?><?= $sou ? ' <span class="chip destaque">Você</span>' : '' ?></strong>
+            <strong><?= e($u['nome']) ?><?= $u['dono'] ? ' <span class="chip destaque">Dono</span>' : '' ?><?= $sou ? ' <span class="chip">Você</span>' : '' ?></strong>
             <small>@<?= e($u['usuario']) ?> · último acesso: <?= e(data_br($u['ultimo_login'])) ?></small>
         </div>
         <form method="post" data-livre>
@@ -89,7 +96,7 @@ painel_abrir('Usuários', 'usuarios');
             <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
             <input type="password" name="nova_senha" placeholder="Nova senha" autocomplete="new-password" minlength="8" aria-label="Nova senha de <?= e($u['usuario']) ?>">
             <button class="btn btn-pequeno" type="submit" name="acao" value="senha"><i class="fas fa-key"></i> Trocar senha</button>
-<?php if (!$sou): ?>
+<?php if (!$sou && !$u['dono']): ?>
             <button class="btn btn-pequeno btn-perigo" type="submit" name="acao" value="excluir"
                     data-confirmar="Remover o acesso de @<?= e($u['usuario']) ?>?"><i class="fas fa-user-minus"></i> Remover</button>
 <?php endif; ?>

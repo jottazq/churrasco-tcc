@@ -64,6 +64,30 @@ function admin_cabecalhos(): void
     header('X-Robots-Tag: noindex, nofollow, noarchive');
 }
 
+/**
+ * Garante a coluna "dono" (sites instalados antes dela existir) e que
+ * haja um dono: se ninguém for, o usuário mais antigo vira o dono.
+ */
+function dono_garantir(): void
+{
+    static $feito = false;
+    if ($feito) {
+        return;
+    }
+    $feito = true;
+    try {
+        db_val('SELECT dono FROM admins LIMIT 1');
+    } catch (Throwable $e) {
+        db_exec('ALTER TABLE admins ADD COLUMN dono TINYINT NOT NULL DEFAULT 0');
+    }
+    if ((int) db_val('SELECT COUNT(*) FROM admins WHERE dono = 1') === 0) {
+        $id = db_val('SELECT id FROM admins ORDER BY id LIMIT 1');
+        if ($id) {
+            db_exec('UPDATE admins SET dono = 1 WHERE id = ?', [(int) $id]);
+        }
+    }
+}
+
 /** Admin logado (ou null). Cacheia durante a requisição. */
 function admin_atual(): ?array
 {
@@ -79,7 +103,8 @@ function admin_atual(): ?array
         $atual = null;
         return null;
     }
-    $admin = db_one('SELECT id, usuario, nome FROM admins WHERE id = ?', [(int) $id]);
+    dono_garantir();
+    $admin = db_one('SELECT id, usuario, nome, dono FROM admins WHERE id = ?', [(int) $id]);
     if (!$admin) {               // usuário foi removido: derruba a sessão
         $atual = null;
         return null;

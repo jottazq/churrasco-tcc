@@ -170,7 +170,7 @@ if (eh_post() && $passo !== 'travado') {
 
                 // 5) administrador
                 db_exec(
-                    'INSERT INTO admins (usuario, nome, senha_hash, criado_em) VALUES (?, ?, ?, ?)',
+                    'INSERT INTO admins (usuario, nome, senha_hash, criado_em, dono) VALUES (?, ?, ?, ?, 1)',
                     [$usuario, $nomeAdmin, password_hash($senha, PASSWORD_DEFAULT), $agora]
                 );
 

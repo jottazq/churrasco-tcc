@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS admins (
     senha_hash    VARCHAR(255) NOT NULL,
     criado_em     DATETIME     NOT NULL,
     ultimo_login  DATETIME     NULL,
+    dono          TINYINT      NOT NULL DEFAULT 0,
     UNIQUE KEY uq_admins_usuario (usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
