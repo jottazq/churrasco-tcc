@@ -414,3 +414,7 @@ a.numero:hover{border-color:var(--amarelo);transform:translateY(-2px)}
 .hist-item .corpo strong{display:block;font-weight:600;overflow-wrap:anywhere}
 .hist-item .corpo small{color:var(--mudo)}
 .hist-pag{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* ---------- Botão Sair no topo (sempre visível, inclusive no celular) ---------- */
+.topo-acoes{display:flex;align-items:center;gap:8px}
+.topo-acoes form{margin:0}
