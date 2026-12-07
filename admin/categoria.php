@@ -67,6 +67,7 @@ if (eh_post()) {
                 'UPDATE categorias SET nome = ?, nome_menu = ?, descricao = ?, icone = ?, estilo = ?, ativa = ? WHERE id = ?',
                 [$dados['nome'], $dados['nome_menu'], $dados['descricao'], $dados['icone'], $dados['estilo'], $dados['ativa'], $id]
             );
+            historico_registrar('categorias', 'Categoria "' . $dados['nome'] . '" editada');
             aviso('ok', 'Categoria "' . $dados['nome'] . '" atualizada.');
         } else {
             // endereço (âncora) único para o menu rápido do cardápio
@@ -81,6 +82,7 @@ if (eh_post()) {
                 [$slug, $dados['nome'], $dados['nome_menu'], $dados['descricao'], $dados['icone'], $dados['estilo'],
                  db_proxima_ordem('categorias'), $dados['ativa']]
             );
+            historico_registrar('categorias', 'Nova categoria "' . $dados['nome'] . '"');
             aviso('ok', 'Categoria "' . $dados['nome'] . '" criada. Agora é só adicionar os itens.');
         }
         redirecionar('categorias.php');

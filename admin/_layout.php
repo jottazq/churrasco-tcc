@@ -49,10 +49,11 @@ function painel_abrir(string $titulo, string $ativo): array
         'banners'       => ['banners.php',       'fa-images',        'Banner do início'],
         'configuracoes' => ['configuracoes.php', 'fa-gear',          'Configurações'],
         'usuarios'      => ['usuarios.php',      'fa-users',         'Usuários'],
+        'historico'     => ['historico.php',     'fa-clock-rotate-left', 'Histórico'],
         'conta'         => ['conta.php',         'fa-user-shield',   'Minha conta'],
     ];
     if (empty($admin['dono'])) {
-        unset($menu['usuarios']);   // só o dono gerencia usuários
+        unset($menu['usuarios'], $menu['historico']);   // só o dono gerencia usuários e vê o histórico
     }
     $v = (string) @filemtime(__DIR__ . '/assets/admin.css');
     ?>

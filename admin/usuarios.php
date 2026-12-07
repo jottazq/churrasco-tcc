@@ -38,6 +38,7 @@ if (eh_post()) {
                 'INSERT INTO admins (usuario, nome, senha_hash, criado_em) VALUES (?, ?, ?, ?)',
                 [$form['usuario'], $form['nome'], password_hash($senha, PASSWORD_DEFAULT), date('Y-m-d H:i:s')]
             );
+            historico_registrar('usuarios', 'Criou o usuário @' . $form['usuario'] . ' (' . $form['nome'] . ')');
             aviso('ok', 'Usuário @' . $form['usuario'] . ' criado.');
             redirecionar('usuarios.php');
         }
@@ -55,6 +56,7 @@ if (eh_post()) {
                 aviso('erro', $erroSenha);
             } else {
                 db_exec('UPDATE admins SET senha_hash = ? WHERE id = ?', [password_hash($nova, PASSWORD_DEFAULT), $id]);
+                historico_registrar('seguranca', 'Trocou a senha de @' . $alvo['usuario']);
                 aviso('ok', 'Senha de @' . $alvo['usuario'] . ' alterada.');
             }
         } elseif ($acao === 'excluir') {
@@ -66,6 +68,7 @@ if (eh_post()) {
                 aviso('erro', 'É preciso manter pelo menos um usuário.');
             } else {
                 db_exec('DELETE FROM admins WHERE id = ?', [$id]);
+                historico_registrar('usuarios', 'Removeu o usuário @' . $alvo['usuario']);
                 aviso('ok', 'Usuário @' . $alvo['usuario'] . ' removido.');
             }
         }

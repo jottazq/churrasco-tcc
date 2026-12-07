@@ -19,11 +19,13 @@ if (eh_post()) {
         case 'subir':
         case 'descer':
             db_mover('categorias', null, null, $id, $acao);
+            historico_registrar('categorias', 'Categoria "' . $cat['nome'] . '" mudou de posição (' . ($acao === 'subir' ? 'subiu' : 'desceu') . ')');
             break;
 
         case 'visivel':
             $novo = $cat['ativa'] ? 0 : 1;
             db_exec('UPDATE categorias SET ativa = ? WHERE id = ?', [$novo, $id]);
+            historico_registrar('categorias', 'Categoria "' . $cat['nome'] . '" ' . ($novo ? 'voltou a aparecer no site' : 'foi escondida do site'));
             aviso('ok', 'A categoria "' . $cat['nome'] . '" ' . ($novo ? 'voltou a aparecer no site.' : 'foi escondida do site (os itens continuam guardados).'));
             break;
 
@@ -33,6 +35,7 @@ if (eh_post()) {
                 aviso('erro', 'Não dá para excluir "' . $cat['nome'] . '" porque ela ainda tem ' . $qtd . ' item(ns). Mova ou exclua os itens antes, ou apenas esconda a categoria.');
             } else {
                 db_exec('DELETE FROM categorias WHERE id = ?', [$id]);
+                historico_registrar('categorias', 'Categoria "' . $cat['nome'] . '" foi excluída');
                 aviso('ok', 'A categoria "' . $cat['nome'] . '" foi excluída.');
             }
             break;
