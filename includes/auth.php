@@ -9,6 +9,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/historico.php';
+
 const SESSAO_NOME        = 'CBSESSID';
 const SESSAO_OCIOSA_SEG  = 10800;   // 3 horas sem usar = pede login de novo
 const LOGIN_MAX_ERROS    = 5;       // erros por usuário+IP
@@ -147,6 +149,7 @@ function login_tentar(string $usuarioBruto, string $senha): array
     $errosIp = (int) db_val('SELECT COUNT(*) FROM login_tentativas WHERE ip = ? AND criado_em > ?', [$ip, $janela]);
 
     if ($errosPar >= LOGIN_MAX_ERROS || $errosIp >= LOGIN_MAX_ERROS_IP) {
+        historico_registrar('seguranca', 'Login bloqueado por excesso de tentativas erradas (usuário digitado: ' . substr($usuario, 0, 40) . ')', '', null);
         return [false, 'Muitas tentativas erradas. Aguarde ' . LOGIN_JANELA_MIN . ' minutos e tente de novo.'];
     }
 
@@ -155,6 +158,7 @@ function login_tentar(string $usuarioBruto, string $senha): array
 
     if (!$ok) {
         db_exec('INSERT INTO login_tentativas (ip, usuario, criado_em) VALUES (?, ?, ?)', [$ip, substr($usuario, 0, 40), $agora]);
+        historico_registrar('seguranca', 'Tentativa de login com senha errada (usuário digitado: ' . substr($usuario, 0, 40) . ')', '', null);
         return [false, 'Usuário ou senha incorretos.'];
     }
 
@@ -164,6 +168,8 @@ function login_tentar(string $usuarioBruto, string $senha): array
     }
     db_exec('DELETE FROM login_tentativas WHERE ip = ? AND usuario = ?', [$ip, substr($usuario, 0, 40)]);
     db_exec('UPDATE admins SET ultimo_login = ? WHERE id = ?', [$agora, $admin['id']]);
+
+    historico_registrar('entrada', 'Entrou no painel', (string) $admin['usuario'], (int) $admin['id']);
 
     sessao_iniciar();
     session_regenerate_id(true);
@@ -176,6 +182,9 @@ function login_tentar(string $usuarioBruto, string $senha): array
 
 function logout_executar(): void
 {
+    if (admin_atual()) {
+        historico_registrar('entrada', 'Saiu do painel');
+    }
     sessao_iniciar();
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {

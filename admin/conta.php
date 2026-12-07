@@ -16,6 +16,7 @@ if (eh_post()) {
             $erros[] = 'Informe seu nome.';
         } else {
             db_exec('UPDATE admins SET nome = ? WHERE id = ?', [$nome, (int) $eu['id']]);
+            historico_registrar('usuarios', 'Alterou o próprio nome para "' . $nome . '"');
             aviso('ok', 'Nome atualizado.');
             redirecionar('conta.php');
         }
@@ -35,6 +36,7 @@ if (eh_post()) {
             $erros[] = $erroSenha;
         } else {
             db_exec('UPDATE admins SET senha_hash = ? WHERE id = ?', [password_hash($nova, PASSWORD_DEFAULT), (int) $eu['id']]);
+            historico_registrar('seguranca', 'Trocou a própria senha');
             session_regenerate_id(true);   // renova a sessão após trocar a senha
             aviso('ok', 'Senha alterada com sucesso.');
             redirecionar('conta.php');

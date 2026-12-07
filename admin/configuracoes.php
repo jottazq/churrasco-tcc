@@ -124,6 +124,30 @@ if (eh_post()) {
     }
 
     if (!$erros) {
+        $rotulos = [
+            'whatsapp' => 'WhatsApp', 'link_pedido' => 'link de pedido', 'instagram_url' => 'Instagram', 'facebook_url' => 'Facebook',
+            'link_maps' => 'link do Maps', 'link_waze' => 'link do Waze', 'mapa_embed_url' => 'mapa',
+            'whatsapp_mensagem' => 'mensagem do WhatsApp', 'endereco' => 'endereço', 'cidade_rodape' => 'cidade do rodapé',
+            'bairro_destaque' => 'bairro em destaque', 'obs_cardapio' => 'observação do cardápio', 'hero_subtitulo' => 'subtítulo da home',
+            'hero_texto' => 'texto da home', 'sobre_historia' => 'história (Sobre Nós)', 'sobre_missao' => 'missão', 'sobre_visao' => 'visão',
+            'sobre_valores' => 'valores',
+        ];
+        $mudou = [];
+        foreach ($rotulos as $chave => $rot) {
+            if ((string) ($atual[$chave] ?? '') !== (string) ($v[$chave] ?? '')) {
+                $mudou[] = $rot;
+            }
+        }
+        if (json_encode(horarios(), JSON_UNESCAPED_UNICODE) !== json_encode($novoHorario, JSON_UNESCAPED_UNICODE)) {
+            $mudou[] = 'horários';
+        }
+        if ($novaFachada !== null) {
+            $mudou[] = 'foto da fachada (nova)';
+        } elseif (post_bool('restaurar_fachada') && $atual['foto_fachada'] !== 'img/fachada.jpg') {
+            $mudou[] = 'foto da fachada (restaurada)';
+        }
+        historico_registrar('config', 'Configurações salvas' . ($mudou ? ': ' . implode(', ', $mudou) : ' (sem mudanças)'));
+
         foreach (array_merge(['whatsapp', 'link_pedido', 'instagram_url', 'facebook_url', 'link_maps', 'link_waze', 'mapa_embed_url'], array_keys(CAMPOS_TEXTO)) as $chave) {
             cfg_salvar($chave, (string) $v[$chave]);
         }

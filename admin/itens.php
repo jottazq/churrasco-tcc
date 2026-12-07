@@ -28,6 +28,9 @@ if (eh_post()) {
                 aviso('erro', 'Preço inválido para "' . $item['nome'] . '". Use algo como 26,00.');
             } else {
                 db_exec('UPDATE itens SET preco = ?, atualizado_em = ? WHERE id = ?', [$preco, $agora, $id]);
+                if ((float) $item['preco'] !== (float) $preco) {
+                    historico_registrar('cardapio', 'Preço de "' . $item['nome'] . '" mudou de ' . historico_preco($item['preco']) . ' para ' . historico_preco($preco));
+                }
                 aviso('ok', '"' . $item['nome'] . '" agora custa ' . preco_br($preco) . '.');
             }
             break;
@@ -35,23 +38,27 @@ if (eh_post()) {
         case 'visivel':
             $novo = $item['ativo'] ? 0 : 1;
             db_exec('UPDATE itens SET ativo = ?, atualizado_em = ? WHERE id = ?', [$novo, $agora, $id]);
+            historico_registrar('cardapio', '"' . $item['nome'] . '" ' . ($novo ? 'voltou a aparecer no site' : 'foi escondido do site'));
             aviso('ok', '"' . $item['nome'] . '" ' . ($novo ? 'voltou a aparecer no site.' : 'foi escondido do site.'));
             break;
 
         case 'esgotado':
             $novo = $item['esgotado'] ? 0 : 1;
             db_exec('UPDATE itens SET esgotado = ?, atualizado_em = ? WHERE id = ?', [$novo, $agora, $id]);
+            historico_registrar('cardapio', '"' . $item['nome'] . '" ' . ($novo ? 'foi marcado como esgotado' : 'voltou a estar disponível'));
             aviso('ok', '"' . $item['nome'] . '" ' . ($novo ? 'está marcado como esgotado.' : 'voltou a estar disponível.'));
             break;
 
         case 'subir':
         case 'descer':
             db_mover('itens', 'categoria_id', (int) $item['categoria_id'], $id, $acao);
+            historico_registrar('cardapio', '"' . $item['nome'] . '" mudou de posição na categoria (' . ($acao === 'subir' ? 'subiu' : 'desceu') . ')');
             break;
 
         case 'excluir':
             db_exec('DELETE FROM itens WHERE id = ?', [$id]);
             foto_apagar($item['foto']);
+            historico_registrar('cardapio', 'Item "' . $item['nome'] . '" foi excluído');
             aviso('ok', '"' . $item['nome'] . '" foi excluído.');
             $ancora = '';
             break;

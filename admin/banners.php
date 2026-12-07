@@ -24,6 +24,7 @@ if (eh_post()) {
             }
         }
         if ($enviadas > 0) {
+            historico_registrar('fotos', 'Banner do início: ' . $enviadas . ($enviadas === 1 ? ' foto adicionada' : ' fotos adicionadas'));
             aviso('ok', $enviadas === 1 ? '1 foto adicionada ao banner.' : $enviadas . ' fotos adicionadas ao banner.');
         } elseif (!$falhas) {
             aviso('info', 'Nenhuma foto foi escolhida.');
@@ -44,20 +45,24 @@ if (eh_post()) {
     switch ($acao) {
         case 'descricao':
             db_exec('UPDATE banners SET texto_alt = ? WHERE id = ?', [cortar(post('texto_alt'), 120), $id]);
+            historico_registrar('fotos', 'Banner do início: descrição da foto #' . $id . ' alterada');
             aviso('ok', 'Descrição salva.');
             break;
         case 'subir':
         case 'descer':
             db_mover('banners', null, null, $id, $acao);
+            historico_registrar('fotos', 'Banner do início: foto #' . $id . ' mudou de posição');
             break;
         case 'visivel':
             $novo = $b['ativo'] ? 0 : 1;
             db_exec('UPDATE banners SET ativo = ? WHERE id = ?', [$novo, $id]);
+            historico_registrar('fotos', 'Banner do início: foto #' . $id . ($novo ? ' voltou ao banner' : ' saiu do banner'));
             aviso('ok', $novo ? 'A foto voltou ao banner.' : 'A foto saiu do banner (continua guardada aqui).');
             break;
         case 'excluir':
             db_exec('DELETE FROM banners WHERE id = ?', [$id]);
             foto_apagar($b['arquivo']);
+            historico_registrar('fotos', 'Banner do início: foto #' . $id . ' excluída');
             aviso('ok', 'Foto excluída do banner.');
             break;
     }

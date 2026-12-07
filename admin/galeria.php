@@ -27,6 +27,7 @@ if (eh_post()) {
             }
         }
         if ($enviadas > 0) {
+            historico_registrar('fotos', 'Galeria: ' . $enviadas . ($enviadas === 1 ? ' foto nova enviada' : ' fotos novas enviadas'));
             aviso('ok', $enviadas === 1 ? '1 foto enviada. Escreva a legenda abaixo, se quiser.' : $enviadas . ' fotos enviadas. Escreva as legendas abaixo, se quiser.');
         } elseif (!$falhas) {
             aviso('info', 'Nenhuma foto foi escolhida.');
@@ -47,20 +48,24 @@ if (eh_post()) {
     switch ($acao) {
         case 'legenda':
             db_exec('UPDATE galeria_fotos SET legenda = ? WHERE id = ?', [cortar(post('legenda'), 120), $id]);
+            historico_registrar('fotos', 'Galeria: legenda da foto #' . $id . ' alterada');
             aviso('ok', 'Legenda salva.');
             break;
         case 'subir':
         case 'descer':
             db_mover('galeria_fotos', null, null, $id, $acao);
+            historico_registrar('fotos', 'Galeria: foto #' . $id . ' mudou de posição');
             break;
         case 'visivel':
             $novo = $foto['ativa'] ? 0 : 1;
             db_exec('UPDATE galeria_fotos SET ativa = ? WHERE id = ?', [$novo, $id]);
+            historico_registrar('fotos', 'Galeria: foto #' . $id . ($novo ? ' voltou a aparecer' : ' foi escondida'));
             aviso('ok', $novo ? 'A foto voltou a aparecer na galeria.' : 'A foto foi escondida da galeria.');
             break;
         case 'excluir':
             db_exec('DELETE FROM galeria_fotos WHERE id = ?', [$id]);
             foto_apagar($foto['arquivo']);
+            historico_registrar('fotos', 'Galeria: foto #' . $id . ' excluída');
             aviso('ok', 'Foto excluída.');
             break;
     }

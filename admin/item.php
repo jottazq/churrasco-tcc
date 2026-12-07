@@ -32,6 +32,7 @@ if (eh_post()) {
     if ($editando && post('acao') === 'excluir') {
         db_exec('DELETE FROM itens WHERE id = ?', [$id]);
         foto_apagar($item['foto']);
+        historico_registrar('cardapio', 'Item "' . $item['nome'] . '" foi excluído');
         aviso('ok', '"' . $item['nome'] . '" foi excluído.');
         redirecionar('itens.php');
     }
@@ -90,6 +91,28 @@ if (eh_post()) {
             if ($fotoFinal !== $item['foto']) {
                 foto_apagar($item['foto']);
             }
+            $mud = [];
+            if ($item['nome'] !== $dados['nome']) {
+                $mud[] = 'nome (era "' . $item['nome'] . '")';
+            }
+            if ((float) $item['preco'] !== (float) $preco) {
+                $mud[] = 'preço de ' . historico_preco($item['preco']) . ' para ' . historico_preco($preco);
+            }
+            if ((string) $item['descricao'] !== $dados['descricao']) {
+                $mud[] = 'descrição';
+            }
+            if ((int) $item['categoria_id'] !== $dados['categoria_id']) {
+                $mud[] = 'categoria';
+            }
+            if ($fotoFinal !== $item['foto']) {
+                $mud[] = $fotoFinal === null ? 'foto removida' : ($item['foto'] ? 'foto trocada' : 'foto nova');
+            }
+            foreach (['destaque' => 'destaque', 'esgotado' => 'esgotado', 'ativo' => 'visível no site'] as $c => $rot) {
+                if ((int) $item[$c] !== (int) $dados[$c]) {
+                    $mud[] = $rot . ' (' . ($dados[$c] ? 'sim' : 'não') . ')';
+                }
+            }
+            historico_registrar('cardapio', 'Item "' . $dados['nome'] . '" editado' . ($mud ? ': ' . implode(', ', $mud) : ' (sem mudanças)'));
             aviso('ok', '"' . $dados['nome'] . '" foi atualizado.');
         } else {
             db_exec(
@@ -98,6 +121,7 @@ if (eh_post()) {
                  db_proxima_ordem('itens', 'categoria_id', $dados['categoria_id']), $agora]
             );
             $id = db_id();
+            historico_registrar('cardapio', 'Novo item "' . $dados['nome'] . '" (' . historico_preco($preco) . ')' . ($fotoFinal ? ' com foto' : ''));
             aviso('ok', '"' . $dados['nome'] . '" foi adicionado ao cardápio.');
         }
         redirecionar('itens.php?cat=' . $dados['categoria_id'] . '#item-' . $id);
