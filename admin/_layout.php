@@ -101,7 +101,13 @@ function painel_abrir(string $titulo, string $ativo): array
         <header class="topo">
             <button class="btn btn-icone btn-menu" type="button" data-menu-abrir aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
             <h1><?= e($titulo) ?></h1>
-            <a class="btn btn-pequeno" href="../index.php" target="_blank" rel="noopener"><i class="fas fa-eye"></i> Ver site</a>
+            <div class="topo-acoes">
+                <a class="btn btn-pequeno" href="../index.php" target="_blank" rel="noopener"><i class="fas fa-eye"></i> Ver site</a>
+                <form method="post" action="logout.php" data-livre>
+                    <?= csrf_campo() ?>
+                    <button class="btn btn-pequeno btn-sair" type="submit" title="Sair do painel" aria-label="Sair do painel"><i class="fas fa-right-from-bracket"></i><span class="txt-sair"> Sair</span></button>
+                </form>
+            </div>
         </header>
 
         <main class="conteudo">
