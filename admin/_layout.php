@@ -51,6 +51,9 @@ function painel_abrir(string $titulo, string $ativo): array
         'usuarios'      => ['usuarios.php',      'fa-users',         'Usuários'],
         'conta'         => ['conta.php',         'fa-user-shield',   'Minha conta'],
     ];
+    if (empty($admin['dono'])) {
+        unset($menu['usuarios']);   // só o dono gerencia usuários
+    }
     $v = (string) @filemtime(__DIR__ . '/assets/admin.css');
     ?>
 <!DOCTYPE html>
