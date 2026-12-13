@@ -335,3 +335,33 @@
         padding:20px 16px;
     }
 }
+
+/* ---------- Aviso de mensagem enviada ---------- */
+.confirmacao{
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(0,0,0,.55);
+    animation:conf-entra .25s ease;cursor:pointer;
+}
+.confirmacao.saindo{animation:conf-sai .25s ease forwards}
+.confirmacao-cartao{
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+    max-width:320px;width:100%;padding:28px 24px;border-radius:18px;
+    background:rgba(20,20,20,.92);border:1px solid rgba(46,204,113,.35);
+    box-shadow:0 14px 40px rgba(0,0,0,.45);color:#fff;
+}
+.confirmacao-cartao strong{font-size:1.2rem;margin-top:8px}
+.confirmacao-cartao span{color:#bdbdbd;font-size:.95rem}
+.confirmacao-check{width:76px;height:76px}
+.confirmacao-check .fundo{fill:rgba(46,204,113,.18);stroke:rgba(46,204,113,.55);stroke-width:2}
+.confirmacao-check .tracado{
+    fill:none;stroke:#2ecc71;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:50;stroke-dashoffset:50;animation:conf-traco .45s .15s ease forwards;
+}
+@keyframes conf-traco{to{stroke-dashoffset:0}}
+@keyframes conf-entra{from{opacity:0}to{opacity:1}}
+@keyframes conf-sai{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+    .confirmacao,.confirmacao.saindo{animation:none}
+    .confirmacao-check .tracado{animation:none;stroke-dashoffset:0}
+}
