@@ -8,6 +8,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 /** Abre a página: <html>, <head> e o menu do topo. */
+/**
+ * Endereço de um arquivo do site com a "versão" (data de alteração) no fim.
+ * Assim, quando um CSS/JS muda, o navegador baixa o novo na hora
+ * em vez de ficar com a cópia guardada por até 7 dias.
+ */
+function pub_asset(string $caminho): string
+{
+    $arquivo = RAIZ . '/' . $caminho;
+    return is_file($arquivo) ? $caminho . '?v=' . filemtime($arquivo) : $caminho;
+}
+
 function pub_inicio(string $titulo, string $ativa, array $cssExtras = [], string $descricao = '', array $scriptsHead = []): void
 {
     header('Content-Type: text/html; charset=UTF-8');
@@ -26,9 +37,9 @@ function pub_inicio(string $titulo, string $ativa, array $cssExtras = [], string
     <meta name="description" content="<?= e($descricao) ?>">
 <?php endif; ?>
 
-    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="<?= e(pub_asset('styles/style.css')) ?>">
 <?php foreach ($cssExtras as $css): ?>
-    <link rel="stylesheet" href="<?= e($css) ?>">
+    <link rel="stylesheet" href="<?= e(pub_asset($css)) ?>">
 <?php endforeach; ?>
     <link rel="icon" type="image/png" href="img/icon.png">
 
@@ -104,7 +115,7 @@ function pub_fim(array $scripts = ['scripts/script.js']): void
 </footer>
 
 <?php foreach ($scripts as $js): ?>
-<script src="<?= e($js) ?>"></script>
+<script src="<?= e(pub_asset($js)) ?>"></script>
 <?php endforeach; ?>
 
 </body>
