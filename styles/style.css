@@ -462,7 +462,16 @@ ul{
     z-index:20;
 }
 
-.arrow:hover{
+/* passar o mouse só clareia um pouco; o vermelho aparece só no clique */
+@media (hover:hover){
+    .arrow:hover{ background:rgba(255,255,255,.22); }
+}
+
+.arrow:focus{ outline:none; }
+.arrow:focus-visible{ outline:2px solid #ffc107; outline-offset:3px; }
+
+.arrow:active,
+.arrow.clicada{
     background:#c70000;
 }
 
