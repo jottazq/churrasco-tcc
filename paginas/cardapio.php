@@ -33,7 +33,7 @@ $botaoPedir = cfg('link_pedido') !== ''
     : '';
 
 pub_topo(
-    'img/churrasco-misto.jpg',
+    cfg('foto_topo_cardapio'),
     'Churrasco na brasa',
     'Cardápio',
     'SABOR NA BRASA',

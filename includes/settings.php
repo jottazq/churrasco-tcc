@@ -54,6 +54,7 @@ function config_padrao(): array
         'sobre_visao'       => 'Ser referência em churrasco na região de Duque de Caxias.',
         'sobre_valores'     => 'Respeito, honestidade, qualidade, higiene e atendimento com excelência.',
         'foto_fachada'      => 'img/fachada.jpg',
+        'foto_topo_cardapio' => 'img/churrasco-misto.jpg',
     ];
 }
 
