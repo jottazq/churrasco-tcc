@@ -112,6 +112,17 @@ if (eh_post()) {
     }
     $horariosForm = $novoHorario;
 
+    // Foto de fundo do topo do cardápio
+    $novoTopoCardapio = null;
+    if (!$erros) {
+        $up = upload_foto($_FILES['topo_cardapio'] ?? [], 'cardapio-topo', 1920);
+        if ($up['ok']) {
+            $novoTopoCardapio = $up['caminho'];
+        } elseif (!$up['vazio']) {
+            $erros[] = $up['erro'];
+        }
+    }
+
     // Foto da fachada
     $novaFachada = null;
     if (!$erros) {
@@ -146,12 +157,27 @@ if (eh_post()) {
         } elseif (post_bool('restaurar_fachada') && $atual['foto_fachada'] !== 'img/fachada.jpg') {
             $mudou[] = 'foto da fachada (restaurada)';
         }
+        if ($novoTopoCardapio !== null) {
+            $mudou[] = 'foto de fundo do cardápio (nova)';
+        } elseif (post_bool('restaurar_topo_cardapio') && $atual['foto_topo_cardapio'] !== 'img/churrasco-misto.jpg') {
+            $mudou[] = 'foto de fundo do cardápio (restaurada)';
+        }
         historico_registrar('config', 'Configurações salvas' . ($mudou ? ': ' . implode(', ', $mudou) : ' (sem mudanças)'));
 
         foreach (array_merge(['whatsapp', 'link_pedido', 'instagram_url', 'facebook_url', 'link_maps', 'link_waze', 'mapa_embed_url'], array_keys(CAMPOS_TEXTO)) as $chave) {
             cfg_salvar($chave, (string) $v[$chave]);
         }
         cfg_salvar('horarios', json_encode($novoHorario, JSON_UNESCAPED_UNICODE));
+
+        if ($novoTopoCardapio !== null) {
+            $antiga = $atual['foto_topo_cardapio'];
+            cfg_salvar('foto_topo_cardapio', $novoTopoCardapio);
+            foto_apagar($antiga);
+        } elseif (post_bool('restaurar_topo_cardapio') && $atual['foto_topo_cardapio'] !== 'img/churrasco-misto.jpg') {
+            $antiga = $atual['foto_topo_cardapio'];
+            cfg_salvar('foto_topo_cardapio', 'img/churrasco-misto.jpg');
+            foto_apagar($antiga);
+        }
 
         if ($novaFachada !== null) {
             $antiga = $atual['foto_fachada'];
@@ -309,6 +335,27 @@ painel_abrir('Configurações', 'configuracoes');
             <div class="campo" style="margin-bottom:0">
                 <label for="sobre_valores">Valores</label>
                 <textarea id="sobre_valores" name="sobre_valores" maxlength="400" style="min-height:110px"><?= e($v['sobre_valores']) ?></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="cartao" id="foto-cardapio">
+        <h2><i class="fas fa-image"></i> Foto de fundo do cardápio</h2>
+        <p class="ajuda">Aparece no topo da página Cardápio, atrás do título. Prefira uma foto horizontal, escura ou com pouco detalhe no lado esquerdo, onde fica o texto.</p>
+
+        <div class="envio-foto">
+            <div class="previa" id="previa-topo-cardapio" style="width:170px;height:110px">
+                <img src="<?= e(foto_src($atual['foto_topo_cardapio'])) ?>" alt="Foto atual do topo do cardápio">
+            </div>
+            <div style="flex:1;min-width:220px">
+                <input type="file" name="topo_cardapio" accept="image/jpeg,image/png,image/webp" data-previa="#previa-topo-cardapio">
+<?php if ($atual['foto_topo_cardapio'] !== 'img/churrasco-misto.jpg'): ?>
+                <label class="interruptor" style="margin:12px 0 0">
+                    <input type="checkbox" name="restaurar_topo_cardapio" value="1">
+                    <span class="trilho"></span>
+                    <span><strong>Voltar para a foto original</strong></span>
+                </label>
+<?php endif; ?>
             </div>
         </div>
     </div>
