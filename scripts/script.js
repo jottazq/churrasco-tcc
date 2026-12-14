@@ -14,7 +14,7 @@ const track = document.querySelector(".slider-track");
 
 if (track){
 
-    const slides = document.querySelectorAll(".slide");
+    const slides = Array.from(document.querySelectorAll(".slide"));
     const dots = document.querySelectorAll(".dot");
     const next = document.querySelector(".next");
     const prev = document.querySelector(".prev");
@@ -22,39 +22,70 @@ if (track){
     const total = slides.length;
     let indice = 0;
     let intervalo;
+    let animando = false;
 
-    // Mostrar Slide
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function mostrarSlide(n){
+    // Troca de foto.
+    //  modo "fade":  a atual some enquanto a nova aparece (automático)
+    //  modo "slide": as fotos deslizam para o lado (setas e bolinhas)
+    //  direcao: 1 = vai para a direita (próxima), -1 = volta (anterior)
+    function ir(n, modo, direcao){
 
-        track.style.transform = `translateX(-${n * (100 / total)}%)`;
+        if (animando || n === indice || total < 2){
+            return;
+        }
+        animando = true;
+
+        const atual = slides[indice];
+        const novo = slides[n];
+        const dur = reduzir ? 1 : (modo === "fade" ? 1400 : 900);
+        const opcoes = { duration: dur, easing: "ease-in-out", fill: "both" };
+
+        novo.classList.add("entrando");
+
+        let animacoes;
+        if (modo === "fade"){
+            animacoes = [
+                atual.animate([{ opacity: 1 }, { opacity: 0 }], opcoes),
+                novo.animate([{ opacity: 0 }, { opacity: 1 }], opcoes)
+            ];
+        } else {
+            animacoes = [
+                atual.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-100 * direcao}%)` }], opcoes),
+                novo.animate([{ transform: `translateX(${100 * direcao}%)` }, { transform: "translateX(0)" }], opcoes)
+            ];
+        }
 
         dots.forEach((dot) => dot.classList.remove("active"));
-        dots[n].classList.add("active");
+        if (dots[n]) dots[n].classList.add("active");
+
+        animacoes[1].onfinish = () => {
+            atual.classList.remove("ativo");
+            novo.classList.remove("entrando");
+            novo.classList.add("ativo");
+            animacoes.forEach((a) => a.cancel());
+            indice = n;
+            animando = false;
+        };
     }
 
-    // Próximo Slide
+    // Próximo / Anterior
 
-    function proximoSlide(){
-
-        indice = (indice + 1) % total;
-        mostrarSlide(indice);
+    function proximoSlide(modo){
+        ir((indice + 1) % total, modo, 1);
     }
 
-    // Slide Anterior
-
-    function slideAnterior(){
-
-        indice = (indice - 1 + total) % total;
-        mostrarSlide(indice);
+    function slideAnterior(modo){
+        ir((indice - 1 + total) % total, modo, -1);
     }
 
-    // Iniciar Carrossel
+    // Iniciar Carrossel (automático = transição suave, uma some e a outra aparece)
 
     function iniciarCarrossel(){
 
         intervalo = setInterval(() => {
-            proximoSlide();
+            proximoSlide("fade");
         }, 5000);
     }
 
@@ -70,7 +101,7 @@ if (track){
 
     if (next){
         next.addEventListener("click", () => {
-            proximoSlide();
+            proximoSlide("slide");
             reiniciar();
         });
     }
@@ -79,7 +110,7 @@ if (track){
 
     if (prev){
         prev.addEventListener("click", () => {
-            slideAnterior();
+            slideAnterior("slide");
             reiniciar();
         });
     }
@@ -88,15 +119,15 @@ if (track){
 
     dots.forEach((dot, i) => {
         dot.addEventListener("click", () => {
-            indice = i;
-            mostrarSlide(indice);
+            ir(i, "slide", i > indice ? 1 : -1);
             reiniciar();
         });
     });
 
     // Inicialização
 
-    mostrarSlide(indice);
+    slides[0].classList.add("ativo");
+    if (dots[0]) dots[0].classList.add("active");
     iniciarCarrossel();
 }
 
