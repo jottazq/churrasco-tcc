@@ -97,10 +97,20 @@ if (track){
         iniciarCarrossel();
     }
 
+    // Deixa a seta vermelha só por um instante ao clicar e volta ao normal
+
+    function piscar(botao){
+
+        botao.classList.add("clicada");
+        botao.blur();
+        setTimeout(() => botao.classList.remove("clicada"), 350);
+    }
+
     // Botão Direita
 
     if (next){
         next.addEventListener("click", () => {
+            piscar(next);
             proximoSlide("slide");
             reiniciar();
         });
@@ -110,6 +120,7 @@ if (track){
 
     if (prev){
         prev.addEventListener("click", () => {
+            piscar(prev);
             slideAnterior("slide");
             reiniciar();
         });
