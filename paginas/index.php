@@ -24,12 +24,12 @@ pub_inicio(cfg('site_nome'), 'inicio', [], cfg('hero_texto'));
 
 <section class="hero">
 
-    <!-- Slides do Banner (deslizam para os lados) -->
+    <!-- Slides do Banner (troca com transição) -->
     <div class="slider">
 
-        <div class="slider-track" style="width:<?= $total * 100 ?>%">
+        <div class="slider-track">
 <?php foreach ($banners as $b): ?>
-            <div class="slide" style="width:<?= round(100 / $total, 4) ?>%">
+            <div class="slide">
                 <div class="overlay"></div>
                 <img src="<?= e($b['arquivo']) ?>" alt="<?= e($b['texto_alt'] !== '' ? $b['texto_alt'] : 'Churrasco do Baiano') ?>">
             </div>
